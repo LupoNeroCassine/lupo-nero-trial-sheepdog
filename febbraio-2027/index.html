@@ -308,35 +308,9 @@
 <section class="section light" id="registration">
 <div class="section-tag" data-en="Entries" data-it="Iscrizioni">Iscrizioni</div>
 <h2 data-en="Trial entries" data-it="Iscrizioni alle prove">Iscrizioni alle prove</h2>
-<p data-it="Tutti i dati del binomio e il numero di tessera sono obbligatori. Età minima alla data della prova: NHAT 9 mesi, HWT 12 mesi." data-en="All dog-handler team details and the membership number are required. Minimum age on the test date: NHAT 9 months, HWT 12 months.">Tutti i dati del binomio e il numero di tessera sono obbligatori. Età minima alla data della prova: NHAT 9 mesi, HWT 12 mesi.</p>
-<div class="status-wrap">
-<div class="status-card">
-<a class="btn btn-primary" style="margin-bottom:14px" href="https://script.google.com/macros/s/AKfycbzFk3sVUZUpcZi_uoM2bXVzaNseiacQrou-5Oe3dqVNkTovPBpZYmMZIJalHGrkmPHPaw/exec" data-it="APRI IL MODULO DI ISCRIZIONE →" data-en="OPEN ENTRY FORM →">APRI IL MODULO DI ISCRIZIONE →</a>
-<p data-it="Il modulo ufficiale si apre su Google Apps Script: verifica disponibilità e completa l’iscrizione." data-en="The official form opens on Google Apps Script: check availability and complete your entry.">Il modulo ufficiale si apre su Google Apps Script: verifica disponibilità e completa l’iscrizione.</p>
-<div class="deadline-box">
-<div data-en="Registration deadline" data-it="Scadenza iscrizioni" style="font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase">Scadenza iscrizioni</div>
-<div data-it="Venerdì 12 febbraio 2027" data-en="Friday, February 12, 2027" style="font-size:26px;font-weight:900;margin-top:6px">Venerdì 12 febbraio 2027</div>
-<p data-it="Iscrizioni fino al 12/02/2027 alle 23:59 (ora italiana) o al raggiungimento del numero massimo di binomi previsto per il benessere animale. A posti esauriti, sarà possibile inserirsi esclusivamente in lista d’attesa fino alla scadenza." data-en="Entries close on 12/02/2027 at 23:59 (Italian time), or when the maximum number of dog-handler teams is reached, in the interest of animal welfare. Once full, only waiting-list entries will be accepted until the deadline.">Iscrizioni fino al 12/02/2027 alle 23:59 (ora italiana) o al raggiungimento del numero massimo di binomi previsto per il benessere animale. A posti esauriti, sarà possibile inserirsi esclusivamente in lista d’attesa fino alla scadenza.</p>
-</div>
-</div>
-<div>
-<div class="fees">
-<div class="fee-card">
-<small>S.I.P.O.</small>
-<strong>50 €</strong>
-</div>
-<div class="fee-card">
-<small>ENCI / FCI</small>
-<strong>55 €</strong>
-</div>
-</div>
-<div class="payment-card">
-<div data-en="IBAN for payment" data-it="IBAN per il pagamento" style="font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px;color:#81663c">IBAN per il pagamento</div>
-<div class="iban">IT43O0537274370000011070636</div>
-<p data-en="Important: after IT43 there is the letter “O”, not the number zero." data-it="Attenzione: dopo IT43 è presente la lettera “O”, non il numero zero." style="margin:10px 0 0;font-size:13px;color:#5d5b53">Attenzione: dopo IT43 è presente la lettera “O”, non il numero zero.</p>
-</div>
-</div>
-</div>
+<div id="lnFrameStatus" role="status" data-it="Caricamento del modulo di iscrizione…" data-en="Loading the entry form…">Caricamento del modulo di iscrizione…</div>
+<iframe id="lnEntryFrame" title="Modulo di iscrizione Lupo Nero / Lupo Nero entry form" style="display:block;width:100%;height:1000px;border:0;border-radius:12px;background:#fffaf0" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<noscript>Per compilare il modulo è necessario abilitare JavaScript.</noscript>
 </section>
 <section class="section" id="contacts">
 <div class="section-tag" data-en="Contacts" data-it="Contatti">Contatti</div>
@@ -354,15 +328,44 @@
     LUPO NERO SHEEPDOG CENTER · FEBBRAIO 2027
   </footer>
 <script>
-let lang='it';
+let lang='it',child=null,childOrigin=null,pendingClass=null,ready=false;
+const frame=document.getElementById('lnEntryFrame'),status=document.getElementById('lnFrameStatus');
+const embedUrl='https://script.google.com/macros/s/AKfycbzFk3sVUZUpcZi_uoM2bXVzaNseiacQrou-5Oe3dqVNkTovPBpZYmMZIJalHGrkmPHPaw/exec?embed=1';
+function send(type,extra={}){
+ if(child&&childOrigin)child.postMessage({type,lang,...extra},childOrigin);
+}
+function googleOrigin(origin){return /^https:\/\/(?:[a-z0-9-]+-script\.googleusercontent\.com|script\.googleusercontent\.com|script\.google\.com)$/.test(origin);}
+window.addEventListener('message',e=>{
+ if(window.top!==window.self||!googleOrigin(e.origin)||!e.data||typeof e.data!=='object')return;
+ const m=e.data;
+ if(m.type==='ln-embed-hello'){
+  child=e.source;childOrigin=e.origin;send('ln-embed-ack',pendingClass?{className:pendingClass}:{});
+  pendingClass=null;ready=true;status.hidden=true;
+ }else if(e.source===child&&e.origin===childOrigin&&m.type==='ln-embed-size'&&Number.isFinite(m.height)){
+  frame.style.height=Math.max(500,Math.min(6000,Math.ceil(m.height)+85))+'px';
+ }else if(e.source===child&&e.origin===childOrigin&&m.type==='ln-embed-dialog'&&Number.isFinite(m.offset)){
+  const y=frame.getBoundingClientRect().top+window.scrollY+Math.max(0,m.offset)-100;
+  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+ }
+});
 document.getElementById('langBtn').addEventListener('click',()=>{
  lang=lang==='it'?'en':'it';document.documentElement.lang=lang;
  document.querySelectorAll('[data-en]').forEach(e=>{
  if(e.dataset[lang]){if(e.tagName==='H1')e.innerHTML=e.dataset[lang];else e.textContent=e.dataset[lang];}
  });
  document.getElementById('langBtn').textContent=lang==='it'?'EN':'IT';
+ send('ln-embed-state');
 });
-document.querySelectorAll('.class-choice').forEach(b=>b.addEventListener('click',()=>document.getElementById('registration').scrollIntoView({behavior:'smooth'})));
+document.querySelectorAll('.class-choice').forEach(b=>b.addEventListener('click',()=>{
+ document.getElementById('registration').scrollIntoView({behavior:'smooth'});
+ if(ready)send('ln-embed-state',{className:b.dataset.class});else pendingClass=b.dataset.class;
+}));
+if(window.top===window.self){
+ frame.src=embedUrl;
+ setTimeout(()=>{if(!ready){status.textContent=lang==='it'?'Il modulo non risponde ancora. Ricaricare la pagina se il problema persiste.':'The form is not responding yet. Reload the page if the problem persists.';}},15000);
+}else{
+ frame.hidden=true;status.textContent='Aprire il sito ufficiale direttamente / Open the official site directly.';
+}
 </script>
 </body>
 </html>
